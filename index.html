@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Pronunciation Practice</title>
+<style>
+    body {
+        font-family: Arial;
+        max-width: 600px;
+        margin: 40px auto;
+        text-align: center;
+    }
+    textarea {
+        width: 100%;
+        height: 220px;
+        font-size: 18px;
+        padding: 10px;
+    }
+    button {
+        padding: 12px 20px;
+        margin: 10px;
+        font-size: 18px;
+        cursor: pointer;
+    }
+    #result {
+        margin-top: 15px;
+        font-size: 18px;
+        color: black;
+    }
+    .wrong {
+        color: red;
+        font-weight: bold;
+    }
+</style>
+</head>
+
+<body>
+
+<h2>Pronunciation Practice</h2>
+
+<p>Metin:</p>
+<textarea id="originalText">
+Last week, I visited a cultural center in my city. The architecture of the building was very unique and beautiful. When I entered, I saw many human art installations and exhibitions about nature and knowledge.
+I embraced the chance to learn more. There was a short schedule for the day, so I used my time carefully. The guide identified different approaches and explained them effectively.
+After the tour, we had a casual conversation about the condition of the environment. Some were very enthusiastic and wanted to encourage others to protect endangered animals.
+In the evening, I felt cheerful and really inspired. I had forgotten how much I love learning new things. I think I will visit again next Wednesday to exchange new ideas and meet new people.
+</textarea>
+
+<button onclick="startListening()">🎤 Read the text</button>
+
+<h3>Your Speech Result:</h3>
+<p id="result">(no speech yet)</p>
+
+<h3>Incorrect Words:</h3>
+<p id="wrongWords">-</p>
+
+<button onclick="speakCorrections()">🔊 Hear correct pronunciation</button>
+<button onclick="repeatPronunciation()">🔁 Repeat Pronunciation</button>
+
+<script>
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const rec = new SpeechRecognition();
+rec.lang = "en-US";
+rec.interimResults = false;
+
+function startListening() {
+    document.getElementById("result").innerText = "Listening...";
+    rec.start();
+}
+
+rec.onresult = (event) => {
+    let spoken = event.results[0][0].transcript.toLowerCase();
+    document.getElementById("result").innerText = spoken;
+    compareText(spoken);
+};
+
+let incorrectWords = [];
+
+function compareText(spoken) {
+    let original = document.getElementById("originalText").value.toLowerCase();
+
+    let originalWords = original.split(/[\s.,!?]+/);
+    let spokenWords = spoken.split(/[\s.,!?]+/);
+
+    incorrectWords = originalWords.filter(word => !spokenWords.includes(word));
+
+    if (incorrectWords.length === 0) {
+        document.getElementById("wrongWords").innerText = "Perfect! No mistakes 🎉";
+    } else {
+        document.getElementById("wrongWords").innerHTML =
+            incorrectWords.map(w => `<span class='wrong'>${w}</span>`).join(", ");
+    }
+}
+
+function speakCorrections() {
+    if (incorrectWords.length === 0) {
+        alert("No incorrect words to pronounce!");
+        return;
+    }
+
+    let msg = new SpeechSynthesisUtterance(
+        "The correct pronunciation of the words is: " + incorrectWords.join(", ")
+    );
+
+    msg.lang = "en-US";
+    speechSynthesis.speak(msg);
+}
+
+function repeatPronunciation() {
+    speakCorrections();
+}
+</script>
+
+</body>
+</html>
